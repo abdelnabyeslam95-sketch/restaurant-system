@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitchen Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<div class="container-fluid py-4">
+
+<div class="row g-4">
+
+<div class="col-lg-4">
+<div class="kanban-column">
+<h4 class="mb-4">Pending</h4>
+<div id="pending"></div>
+</div>
+</div>
+
+<div class="col-lg-4">
+<div class="kanban-column">
+<h4 class="mb-4">Preparing</h4>
+<div id="preparing"></div>
+</div>
+</div>
+
+<div class="col-lg-4">
+<div class="kanban-column">
+<h4 class="mb-4">Ready</h4>
+<div id="delivery"></div>
+</div>
+</div>
+
+</div>
+</div>
+
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
+
+<script src="../js/state.js"></script>
+<script src="../js/ui.js"></script>
+
+<script>
+protect('kitchen');
+
+function renderOrders(){
+
+document.getElementById('pending').innerHTML='';
+document.getElementById('preparing').innerHTML='';
+document.getElementById('delivery').innerHTML='';
+
+Store.orders.forEach(order=>{
+
+const card=`
+<div class="order-card">
+<h5>#${order.id}</h5>
+<p>${order.customer}</p>
+<p>${order.type}</p>
+<p>${order.items.join(', ')}</p>
+
+<button class="btn btn-main btn-sm" onclick="moveOrder(${order.id})">
+تحديث الحالة
+</button>
+</div>
+`;
+
+document.getElementById(order.status === 'pending' ? 'pending' : order.status === 'preparing' ? 'preparing' : 'delivery').innerHTML += card;
+
+});
+}
+
+function moveOrder(id){
+const order=Store.orders.find(o=>o.id===id);
+
+if(order.status==='pending') order.status='preparing';
+else if(order.status==='preparing') order.status='delivery';
+
+renderOrders();
+toast('تم تحديث حالة الطلب');
+}
+
+renderOrders();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<div class="container py-5">
+
+<div class="row g-4">
+
+<div class="col-lg-8">
+<div class="card dashboard-card">
+<div class="card-body p-4">
+
+<h3 class="mb-4">الدفع وتأكيد الطلب</h3>
+
+<form id="checkoutForm">
+
+<div class="mb-3">
+<label class="form-label">العنوان</label>
+<select class="form-select">
+<option>المنزل</option>
+<option>العمل</option>
+</select>
+</div>
+
+<div class="mb-3">
+<label class="form-label">طريقة الدفع</label>
+<select class="form-select">
+<option>Cash</option>
+<option>Visa</option>
+</select>
+</div>
+
+<button class="btn btn-main">تأكيد الطلب</button>
+
+</form>
+
+</div>
+</div>
+</div>
+
+<div class="col-lg-4">
+<div class="card dashboard-card">
+<div class="card-body">
+<h4>ملخص الفاتورة</h4>
+<div id="summary"></div>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer"></div>
+
+<script src="../js/state.js"></script>
+<script src="../js/ui.js"></script>
+
+<script>
+protect('customer');
+
+const summary=document.getElementById('summary');
+
+let total=0;
+
+Store.cart.forEach(item=>{
+total += item.price;
+
+summary.innerHTML += `<p>${item.name} - ${item.price} ج</p>`;
+});
+
+summary.innerHTML += `<hr><h5>الإجمالي: ${total} ج</h5>`;
+
+document.getElementById('checkoutForm').addEventListener('submit',(e)=>{
+e.preventDefault();
+
+Store.orders.push({
+id:Date.now(),
+status:'pending',
+customer:'Customer',
+type:'Delivery',
+total,
+items:Store.cart.map(i=>i.name)
+});
+
+Store.cart=[];
+saveState();
+
+toast('تم إرسال الطلب');
+
+setTimeout(()=>{
+location.href='tracking.html';
+},1500);
+
+});
+</script>
+
+</body>
+</html>
